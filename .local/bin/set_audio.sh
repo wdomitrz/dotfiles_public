@@ -50,6 +50,7 @@ function set_card_profile() {
     *) echo "Unsupported profile filter: $2" && return 1 ;;
   esac
 
+  # shellcheck disable=SC2311
   profile="$(get_cards_profiles "${card}" \
     | "${profiles_filter}" | head --lines=1)"
   if [[ -z ${profile} ]]; then
@@ -72,14 +73,17 @@ function set_cards() {
     in_card_filter="$2"
   fi
 
+  # shellcheck disable=SC2311
   for card in $(list_cards \
     | grep --invert-match "${out_card_filter}" \
     | grep --invert-match "${in_card_filter}"); do
     set_card_profile "${card}" off
   done
 
+  # shellcheck disable=SC2311
   out_card="$(list_cards \
     | (grep "${out_card_filter}" || true) | head --lines=1)"
+  # shellcheck disable=SC2311
   in_card="$(list_cards \
     | (grep "${in_card_filter}" || true) | head --lines=1)"
 

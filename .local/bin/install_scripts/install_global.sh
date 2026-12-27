@@ -102,6 +102,7 @@ function install_system_nvim() {
 
 function install_global_main() {
   set -euo pipefail
+  shopt -s inherit_errexit || true
   source "${HOME}"/.local/bin/install_scripts/install_packages.sh --source-only
 
   print_and_run install_packages_external

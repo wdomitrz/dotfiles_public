@@ -1,0 +1,14 @@
+#!/usr/bin/env sh
+
+if command -v pbpaste > /dev/null 2>&1; then
+  exec pbpaste
+elif command -v wl-paste > /dev/null 2>&1; then
+  exec wl-paste
+elif command -v xclip > /dev/null 2>&1; then
+  exec xclip -out -selection clipboard
+elif command -v xsel > /dev/null 2>&1; then
+  exec xsel --clipboard --output
+else
+  echo "Error: No supported clipboard utility found (pbpaste, wl-paste, xclip, or xsel)." >&2
+  exit 1
+fi

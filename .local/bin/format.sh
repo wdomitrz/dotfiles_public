@@ -135,6 +135,7 @@ function format_files_main() {
 
 function format_main() {
   set -euo pipefail
+  shopt -s inherit_errexit || true
   if [[ $# -eq 0 ]]; then
     echo "${FUNCNAME[*]}: Expected subcommand"
     return 1

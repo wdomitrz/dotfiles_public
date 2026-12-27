@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+shopt -s inherit_errexit || true
 
 settings_file="${HOME}/.config/Code/User/settings.json"
 if [[ $# -ge 1 ]]; then

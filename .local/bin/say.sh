@@ -19,14 +19,8 @@ done
 
 if "${use_stdin}"; then
   input_command=(cat)
-elif command -v pasta > /dev/null; then
-  input_command=(pasta)
-elif command -v pbpaste > /dev/null; then
-  input_command=(pbpaste)
-elif command -v xclip > /dev/null; then
-  input_command=(xclip -out -selection clipboard)
-elif command -v xsel > /dev/null; then
-  input_command=(xsel --clipboard --output)
+elif command -v paste_clipboard > /dev/null; then
+  input_command=(paste_clipboard)
 else
   echo "Error: no input_command" >&2 && exit 1
 fi

@@ -142,19 +142,49 @@ function gitignore_regenerate() {
   ) > "${git_root}"/.gitignore
 }
 
+all_stages=(
+  gitignore_regenerate
+  lint_sources_files
+  lint_python_files
+  cleanup_extension_links
+  create_extension_links
+  lint_shell_files
+  format_all_files
+  type_python_files
+)
+
+function resolve_stages() {
+  local -a requested=("$@")
+  if [[ ${#requested[@]} -eq 0 ]]; then
+    requested=(all)
+  fi
+  selected_stages=()
+  local stage
+  for stage in "${requested[@]}"; do
+    if [[ ${stage} == "all" ]]; then
+      selected_stages+=("${all_stages[@]}")
+      continue
+    fi
+    if [[ " ${all_stages[*]} " != *" ${stage} "* ]]; then
+      echo "Unknown stage: ${stage}" >&2
+      echo "Available stages: all ${all_stages[*]}" >&2
+      return 1
+    fi
+    selected_stages+=("${stage}")
+  done
+}
+
 function sanitize_synced_main() {
+  local -a selected_stages
+  resolve_stages "$@"
   source "${HOME}"/.profile
   cd "$(git rev-parse --show-toplevel)" || return 1
 
   local -a step_pids=()
-  run_and_save gitignore_regenerate
-  run_and_save lint_sources_files
-  run_and_save lint_python_files
-  run_and_save cleanup_extension_links
-  run_and_save create_extension_links
-  run_and_save lint_shell_files
-  run_and_save format_all_files
-  run_and_save type_python_files
+  local stage
+  for stage in "${selected_stages[@]}"; do
+    run_and_save "${stage}"
+  done
   local status=0
   local pid
   for pid in "${step_pids[@]}"; do

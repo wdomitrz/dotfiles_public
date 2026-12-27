@@ -1,4 +1,5 @@
 *
+!.Brewfile
 !.Xclients
 !.bash_logout
 !.bashrc
@@ -42,6 +43,7 @@
 !.config/etc/systemd/system/apt-daily.timer.d/override.conf
 !.config/etc/systemd/system/unattended-upgrades.service.d/override.conf
 !.config/etc/tlp.d/90_tlp_battery_threshold.conf
+!.config/extension_links/.Brewfile.rb
 !.config/extension_links/.Xclients.sh
 !.config/extension_links/.bash_logout.sh
 !.config/extension_links/.bashrc.sh
@@ -78,7 +80,7 @@
 !.config/extension_links/.local/bin/mksh.sh
 !.config/extension_links/.local/bin/not.sh
 !.config/extension_links/.local/bin/not_sudo.sh
-!.config/extension_links/.local/bin/pasta.sh
+!.config/extension_links/.local/bin/paste_clipboard.sh
 !.config/extension_links/.local/bin/scratch.sh
 !.config/extension_links/.local/bin/terminal_pager.sh
 !.config/extension_links/.local/bin/timer.sh
@@ -103,7 +105,6 @@
 !.config/git/hooks/pre-commit
 !.config/gtk-3.0/settings_dark.ini
 !.config/gtk-3.0/settings_light.ini
-!.config/homebrew/brewfile.rb
 !.config/i3/config
 !.config/i3/my_auto_run.sh
 !.config/i3status/config
@@ -198,7 +199,7 @@
 !.local/bin/nato.rs
 !.local/bin/not
 !.local/bin/not_sudo
-!.local/bin/pasta
+!.local/bin/paste_clipboard
 !.local/bin/pdiff.rs
 !.local/bin/post_commit_hook.sh
 !.local/bin/pre_commit_hook.sh

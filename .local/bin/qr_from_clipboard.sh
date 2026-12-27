@@ -1,3 +1,3 @@
 #!/usr/bin/env sh
-xclip -out -selection clipboard \
+paste_clipboard \
   | exec qr.rs --quiet-zone 1 "$@"

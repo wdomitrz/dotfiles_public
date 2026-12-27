@@ -23,7 +23,7 @@ function install_packages_from_other() {
 }
 
 function install_packages_from_nvidia() {
-  if ! (lspci | grep --quiet --ignore-case nvidia); then
+  if ! grep --quiet --ignore-case nvidia <<< "$(lspci)"; then
     return 0
   else
     install_packages_from "${HOME}"/.config/packages/packages_nvidia.sorted.txt

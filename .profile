@@ -27,6 +27,8 @@ export XSECURELOCK_BLANK_TIMEOUT=0
 export XSECURELOCK_SAVER="${HOME}"/.local/bin/xsecurelock_saver_feh.sh
 export GTK_A11Y=none
 export HOMEBREW_NO_ANALYTICS=1
+export HOMEBREW_BUNDLE_NO_DESCRIBE=1
+export HOMEBREW_BUNDLE_DUMP_NO_VSCODE=1
 
 if [ -f "${HOME}/.local/bin/setup_scratch.sh" ]; then . "${HOME}/.local/bin/setup_scratch.sh"; fi
 

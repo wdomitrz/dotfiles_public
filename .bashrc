@@ -36,8 +36,22 @@ bind 'TAB':menu-complete
 # Perform partial completion on the first Tab
 bind "set menu-complete-display-prefix on"
 
+function clipboard_copy() {
+  if command -v pbcopy > /dev/null 2>&1; then
+    pbcopy
+  elif command -v wl-copy > /dev/null 2>&1; then
+    wl-copy
+  elif command -v xclip > /dev/null 2>&1; then
+    xclip -in -selection clipboard
+  elif command -v xsel > /dev/null 2>&1; then
+    xsel --clipboard --input
+  else
+    return 1
+  fi
+}
+
 function yank_line_to_clipboard() {
-  echo "${READLINE_LINE}" | xclip -in -selection clipboard
+  printf '%s' "${READLINE_LINE}" | clipboard_copy
 }
 bind -m vi-command -x '"yy": yank_line_to_clipboard'
 

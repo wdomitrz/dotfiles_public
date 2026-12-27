@@ -407,11 +407,21 @@ mod command {
                 Err(error) => return Err(error.to_string()),
             }
         };
+        // The child has exited, but a descendant may still hold the pipes
+        // open: never block past the deadline waiting for EOF.
+        let remaining = deadline.saturating_duration_since(Instant::now());
+        let Ok(stdout) = stdout_receiver.recv_timeout(remaining) else {
+            return Err(TIMEOUT_MESSAGE.to_string());
+        };
+        let remaining = deadline.saturating_duration_since(Instant::now());
+        let Ok(stderr) = stderr_receiver.recv_timeout(remaining) else {
+            return Err(TIMEOUT_MESSAGE.to_string());
+        };
         Ok(CommandResult {
             argv: argv.to_vec(),
             status: status.code().unwrap_or(-1),
-            stdout: stdout_receiver.recv().unwrap_or_default(),
-            stderr: stderr_receiver.recv().unwrap_or_default(),
+            stdout,
+            stderr,
         })
     }
 
@@ -2159,6 +2169,15 @@ mod tests {
 
         let missing = command::Command::parse("definitely-missing-binary-xyz").expect("parses");
         assert!(missing.execute("", &context).is_err());
+    }
+
+    #[test]
+    fn leaves_a_grandchild_holding_the_pipe_does_not_hang() {
+        let command = command::Command::parse("sh -c 'sleep 30 & echo done'").expect("parses");
+        let context = command::RenderContext::new("a.py", "file:///a.py", None);
+        let started = std::time::Instant::now();
+        let _ = command.execute("", &context);
+        assert!(started.elapsed() < std::time::Duration::from_secs(30));
     }
 
     // -------------------------------------------------------------- positions

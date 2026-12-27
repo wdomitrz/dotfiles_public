@@ -172,8 +172,8 @@
   ],
   "security.workspace.trust.banner": "always",
   "simpleLspClient.formatters": {
-    "format.sh": {
-      "cmd": ["format.sh", "stdin", "--filetype", "${filetype}"],
+    "format.rs": {
+      "cmd": ["format.rs", "--filetype", "${filetype}"],
       "filetypes": [
         "c",
         "cpp",
@@ -187,7 +187,7 @@
       ]
     },
     "format_txt": {
-      "cmd": ["format.sh", "stdin", "--filename", "${file}"],
+      "cmd": ["format.rs", "--filename", "${file}"],
       "filetypes": ["plaintext"]
     }
   },

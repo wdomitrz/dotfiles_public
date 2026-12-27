@@ -3,6 +3,7 @@ set -euo pipefail
 source "${HOME}"/.local/bin/install_scripts/utils.sh
 
 source "${HOME}"/.profile
+cd "${HOME}"
 
 print_and_run "${HOME}"/.local/bin/install_scripts/install_packages.sh
 print_and_run "${HOME}"/.local/bin/install_scripts/install_global.sh
@@ -15,4 +16,5 @@ fi
 
 # Sanitize and check if there is no change
 print_and_run sanitize_synced_files.sh
-print_and_run git diff --exit-code
+print_and_run git -C "${HOME}" diff --exit-code HEAD
+print_and_run test -z "$(git -C "${HOME}" status --porcelain)"

@@ -49,7 +49,7 @@
 !.config/extension_links/.bashrc.sh
 !.config/extension_links/.config/Code/User/settings.json.sorted.json
 !.config/extension_links/.config/dunst/dunstrc.ini
-!.config/extension_links/.config/etc/containers/nodocker.unknown
+!.config/extension_links/.config/etc/containers/nodocker.empty
 !.config/extension_links/.config/etc/default/google-chrome.ini
 !.config/extension_links/.config/etc/default/grub.conf
 !.config/extension_links/.config/etc/default/keyboard.conf
@@ -60,12 +60,11 @@
 !.config/extension_links/.config/git/hooks/pre-commit.sh
 !.config/extension_links/.config/i3/config.conf
 !.config/extension_links/.config/i3status/config.conf
-!.config/extension_links/.config/user_configs/.config/Signal/Preferences.json
 !.config/extension_links/.dmrc.ini
 !.config/extension_links/.fehbg.sh
 !.config/extension_links/.gitignore.txt
 !.config/extension_links/.gitmodules.ini
-!.config/extension_links/.inputrc.unknown
+!.config/extension_links/.inputrc.rc
 !.config/extension_links/.local/bin/I.sh
 !.config/extension_links/.local/bin/alert.sh
 !.config/extension_links/.local/bin/bb.sh
@@ -90,13 +89,14 @@
 !.config/extension_links/.local/bin/vimdiff.sh
 !.config/extension_links/.local/bin/xterm.sh
 !.config/extension_links/.npmrc.ini
-!.config/extension_links/.parallel/will-cite.unknown
+!.config/extension_links/.parallel/will-cite.empty
 !.config/extension_links/.profile.sh
-!.config/extension_links/.psqlrc.unknown
-!.config/extension_links/.sudo_as_admin_successful.unknown
+!.config/extension_links/.psqlrc.rc
+!.config/extension_links/.sudo_as_admin_successful.empty
 !.config/extension_links/.xsession.sh
 !.config/extension_links/.xsessionrc.sh
 !.config/fontconfig/fonts.conf
+!.config/format/config.json
 !.config/git/config
 !.config/git/dotfiles/.keep
 !.config/git/gitignore.sorted.txt
@@ -132,7 +132,6 @@
 !.config/theme/theme_light.txt
 !.config/tmux/tmux.conf
 !.config/user-dirs.locale
-!.config/user_configs/.config/Signal/Preferences
 !.config/user_configs/.config/Signal/ephemeral.json
 !.config/user_configs/.config/transmission/settings.json
 !.config/uv/uv.toml
@@ -165,7 +164,7 @@
 !.local/bin/fd
 !.local/bin/fix_internet_post_install.sh
 !.local/bin/fix_touchpad.sh
-!.local/bin/format.sh
+!.local/bin/format.rs
 !.local/bin/format_json.rs
 !.local/bin/format_nvim.sh
 !.local/bin/fzfcommandsearch

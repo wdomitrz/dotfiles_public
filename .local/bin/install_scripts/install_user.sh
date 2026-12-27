@@ -2,6 +2,7 @@
 source "${HOME}"/.local/bin/install_scripts/utils.sh
 
 function install_uv() {
+  require_arch amd64
   source "${HOME}"/.local/bin/install_scripts/install_global.sh --source-only
 
   archive_name='uv-x86_64-unknown-linux-gnu'
@@ -20,6 +21,7 @@ function install_uv() {
 }
 
 function install_ruff() {
+  require_arch amd64
   source "${HOME}"/.local/bin/install_scripts/install_global.sh --source-only
 
   archive_name='ruff-x86_64-unknown-linux-gnu'
@@ -51,6 +53,7 @@ function install_doc() {
 }
 
 function install_rmz_and_cpz() {
+  require_arch amd64
   subdir=fuc
   mkdir --parents "${HOME}"/.local/opt/"${subdir}"
 

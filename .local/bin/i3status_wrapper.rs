@@ -194,27 +194,40 @@ impl Action {
     }
 }
 
+/// Runs `argv` detached and collects its exit status so the child is reaped
+/// instead of lingering as a zombie for the lifetime of the bar.
+fn spawn_and_reap<I, S>(argv: I)
+where
+    I: IntoIterator<Item = S>,
+    S: AsRef<OsStr>,
+{
+    if let Ok(mut child) = spawn_child(argv, Stdio::null()) {
+        let _ = thread::spawn(move || child.wait());
+    }
+}
+
 fn handle_clicks(input: impl Read + 'static) {
+    // Each click runs on its own thread so a slow action never delays the
+    // next click; the handles are dropped, since a click's work ends with
+    // its thread and nothing waits for it.
     for line in BufReader::new(input).lines() {
         let Ok(line) = line else { break };
-        thread::spawn(move || {
-            if let Some(action) =
-                parse_click_line(&line).and_then(|(name, instance, button, control)| {
-                    click_action(&name, instance.as_deref(), button, control)
-                })
-            {
-                perform_action(&action);
-            }
-        });
+        if let Some(action) =
+            parse_click_line(&line).and_then(|(name, instance, button, control)| {
+                click_action(&name, instance.as_deref(), button, control)
+            })
+        {
+            drop(thread::spawn(move || perform_action(&action)));
+        }
     }
 }
 
 fn perform_action(action: &Action) {
     if action.refresh {
         run_to_completion(&action.argv);
-        drop(spawn_child(REFRESH_STATUS_ARGV, Stdio::null()));
+        spawn_and_reap(REFRESH_STATUS_ARGV);
     } else {
-        drop(spawn_child(&action.argv, Stdio::null()));
+        spawn_and_reap(&action.argv);
     }
 }
 
@@ -497,5 +510,15 @@ mod tests {
         assert_eq!(first.0, "close");
         let later = parse_click_line(",{\"name\":\"close\",\"button\":1}").expect("later");
         assert_eq!(later.0, "close");
+    }
+
+    #[test]
+    fn click_stream_ends_with_the_input() {
+        // Unknown blocks map to no action, so nothing is executed; the
+        // loop must still finish when the stream closes.
+        let input = b"[\n{\"name\":\"unknown\",\"button\":1}\n,{\"name\":\"nope\",\"button\":2}\n";
+        let started = std::time::Instant::now();
+        super::handle_clicks(std::io::Cursor::new(input.to_vec()));
+        assert!(started.elapsed() < std::time::Duration::from_secs(30));
     }
 }

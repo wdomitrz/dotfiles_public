@@ -87,6 +87,7 @@ function no_graphical_target() {
 }
 
 function install_nvim() {
+  require_arch amd64
   # appimage url: https://github.com/neovim/neovim/releases/download/stable/nvim.appimage
   [[ $# -ne 3 ]] && exit 1
   local -r save_dir="$1" link_dir="$2" sudo_or_not_sudo="$3"

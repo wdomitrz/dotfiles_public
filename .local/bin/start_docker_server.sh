@@ -21,7 +21,7 @@ function start_docker_server_main() {
     return 1
   fi
 
-  if "${rebuild}"; then
+  if [[ ${rebuild} == true ]]; then
     docker build --tag my"${suffix}":local --file "${docker_file}" "${HOME}" || return 1
   fi
 

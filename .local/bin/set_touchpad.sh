@@ -21,7 +21,7 @@ if [ -z "${touchpad_name}" ]; then
 fi
 
 xinput set-prop "${touchpad_name}" 'libinput Tapping Enabled' 1
-if ! "${reversed}"; then
+if [ "${reversed}" != true ]; then
   xinput set-prop "${touchpad_name}" 'Coordinate Transformation Matrix' 1 0 0 0 1 0 0 0 1
   xinput set-prop "${touchpad_name}" 'libinput Natural Scrolling Enabled' 0
 else

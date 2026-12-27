@@ -5,6 +5,7 @@
 use std::env;
 use std::fs;
 use std::io::{self, Write};
+use std::os::unix::fs::OpenOptionsExt;
 use std::process::{Command, ExitCode};
 
 const USAGE: &str =
@@ -161,7 +162,14 @@ fn run_xrandr(display: &Display, mode: &str, extra: &[&str]) -> io::Result<()> {
     if mode == "--auto" && display.name.starts_with("DP") {
         cmd.args(["--set", "Broadcast RGB", "Full"]);
     }
-    cmd.status().map(|_| ())
+    let status = cmd.status()?;
+    if !status.success() {
+        return Err(io::Error::other(format!(
+            "xrandr --output {} {mode} failed: {status}",
+            display.name
+        )));
+    }
+    Ok(())
 }
 
 fn set_gnome_text_scaling_factor(factor: f64) {
@@ -171,9 +179,33 @@ fn set_gnome_text_scaling_factor(factor: f64) {
         .status();
 }
 
+/// Writes `contents` to a freshly created private file and returns its path.
+///
+/// `create_new` makes the name unpredictable and refuses to follow a
+/// pre-planted symlink; mode 0600 keeps it private for as long as it exists.
+fn write_private_temp_file(prefix: &str, contents: &str) -> io::Result<std::path::PathBuf> {
+    let dir = env::temp_dir();
+    for attempt in 0..100_u32 {
+        let path = dir.join(format!("{prefix}_{}_{attempt}", std::process::id()));
+        let opened = fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .mode(0o600)
+            .open(&path);
+        match opened {
+            Ok(mut file) => {
+                file.write_all(contents.as_bytes())?;
+                return Ok(path);
+            }
+            Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {}
+            Err(error) => return Err(error),
+        }
+    }
+    Err(io::Error::other("could not create a private temp file"))
+}
+
 fn set_global_base_dpi(dpi: f64) -> io::Result<()> {
-    let path = env::temp_dir().join(format!("set_display_xrdb_{}", std::process::id()));
-    fs::write(&path, format!("Xft.dpi: {dpi:.0}\n"))?;
+    let path = write_private_temp_file("set_display_xrdb", &format!("Xft.dpi: {dpi:.0}\n"))?;
     let _ = Command::new("xrdb").arg("-override").arg(&path).status();
     drop(fs::remove_file(&path));
     Ok(())
@@ -344,7 +376,35 @@ fn main() -> ExitCode {
 
 #[cfg(test)]
 mod tests {
-    use super::{calc_dpi, parse_dimensions, parse_resolution_token, Args, Display, Subcommand};
+    use super::{
+        calc_dpi, parse_dimensions, parse_resolution_token, run_xrandr, write_private_temp_file,
+        Args, Display, Subcommand,
+    };
+    use std::os::unix::fs::PermissionsExt;
+
+    #[test]
+    fn writes_private_temp_file_and_refuses_existing_targets() {
+        let path = write_private_temp_file("set_display_test", "Xft.dpi: 96\n").expect("writes");
+        assert_eq!(
+            std::fs::read_to_string(&path).expect("reads"),
+            "Xft.dpi: 96\n"
+        );
+        let mode = std::fs::metadata(&path).expect("stat").permissions().mode() & 0o777;
+        assert_eq!(mode, 0o600);
+        assert!(write_private_temp_file("set_display_test", "x").is_ok());
+        drop(std::fs::remove_file(&path));
+    }
+
+    #[test]
+    fn xrandr_failure_is_an_error() {
+        let display = Display {
+            name: "definitely-not-an-output".to_string(),
+            connected: true,
+            primary: true,
+            dpi: 96.0,
+        };
+        assert!(run_xrandr(&display, "--off", &[]).is_err());
+    }
 
     #[test]
     fn parses_resolution_tokens() {

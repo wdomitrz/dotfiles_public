@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 function format_all_files() {
   git-ls | grep -v '.local/opt/' \
-    | xargs --delimiter '\n' --no-run-if-empty format.sh files
+    | xargs --delimiter '\n' --no-run-if-empty format.rs
 }
 
 function lint_sources_files() {
@@ -142,10 +142,21 @@ function gitignore_regenerate() {
   ) > "${git_root}"/.gitignore
 }
 
+function lint_unknown_extension_links() {
+  local unknown_links
+  unknown_links="$(git-ls | grep --extended-regexp '^\.config/extension_links/.*\.unknown$' || true)"
+  if [[ -n ${unknown_links} ]]; then
+    echo "Extension links with an unknown kind (git mv them to the right suffix):" >&2
+    echo "${unknown_links}" >&2
+    return 1
+  fi
+}
+
 function sync_extension_links_and_gitignore() {
   cleanup_extension_links
   create_extension_links
   gitignore_regenerate
+  lint_unknown_extension_links
 }
 
 all_stages=(

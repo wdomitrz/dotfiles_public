@@ -222,7 +222,10 @@ extract_deps() {
   [ "${#}" -eq 1 ] || exit 1
   deps=""
   # shellcheck disable=SC2310
-  deps=$(parse_deps "${1}") || true
+  if ! deps=$(parse_deps "${1}"); then
+    echo "rscript: ${1}: malformed //# dependencies block" >&2
+    return 1
+  fi
   if [ -n "${deps}" ]; then
     printf '\n[dependencies]\n%s\n' "${deps}"
   fi

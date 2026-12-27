@@ -22,19 +22,20 @@ case "$1" in
   *) ;;
 esac
 
-base_cache_dir="/run/user/$(id --user)"
+base_cache_dir="${XDG_CACHE_HOME:-${HOME}/.cache}/cached_command"
 
-if [[ ! -d ${base_cache_dir} ]]; then exec "$@"; fi
-
-args_hash="$(printf '%s\t\0' "$@" | md5sum | awk '{print $1}')"
-cache_file="${base_cache_dir}/cached_command/${args_hash}.txt"
+args_hash="$(printf '%s\t\0' "${PWD}" "$@" | md5sum | awk '{print $1}')"
+cache_file="${base_cache_dir}/${args_hash}.txt"
 
 if "${overwrite}" || [[ ! -f ${cache_file} ]]; then
   # shellcheck disable=SC2174
   mkdir --parents --mode=700 "$(dirname "${cache_file}")"
 
-  touch "${cache_file}"
-  chmod u=rw,g=,o= "${cache_file}"
-  "$@" | sponge "${cache_file}"
+  tmp_file="$(mktemp "${cache_file}.XXXXXX")"
+  # shellcheck disable=SC2064
+  trap 'rm --force -- "${tmp_file}"' EXIT
+  "$@" > "${tmp_file}"
+  chmod u=rw,g=,o= "${tmp_file}"
+  mv --force -- "${tmp_file}" "${cache_file}"
 fi
 cat "${cache_file}"

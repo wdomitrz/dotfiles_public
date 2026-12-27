@@ -40,13 +40,21 @@ function enable_unattended_upgrades() {
 
 function create_swap_file() {
   local -r swapfile_location="/home/swapfile"
+  local -r swapfile_fstab_entry="${swapfile_location} none swap sw 0 0"
+
   if ! [[ -f ${swapfile_location} ]]; then
     sudo fallocate -l 2G "${swapfile_location}"
     sudo chmod 600 "${swapfile_location}"
     sudo mkswap "${swapfile_location}"
+  fi
+
+  if ! grep --quiet --fixed-strings --line-regexp "${swapfile_location}" \
+    <<< "$(swapon --show=NAME --noheadings)"; then
     sudo swapon "${swapfile_location}"
-    echo "${swapfile_location} none    swap    sw    0   0" \
-      | sudo tee -a /etc/fstab
+  fi
+
+  if ! grep --quiet --fixed-strings "${swapfile_fstab_entry}" /etc/fstab; then
+    echo "${swapfile_fstab_entry}" | sudo tee --append /etc/fstab
   fi
 }
 

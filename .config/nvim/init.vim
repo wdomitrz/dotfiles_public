@@ -32,7 +32,7 @@ set whichwrap+=<,>,h,l,[,]
 " Commands
 function! Format_fn()
     let current_pos = getpos(".")
-    execute '%!format.sh stdin --filename %'
+    execute '%!format.rs --filename %'
     call setpos(".", current_pos)
 endfunction
 set formatexpr=Format_fn()

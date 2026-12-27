@@ -125,8 +125,6 @@ mode "mouse" {
     bindsym Shift+$right    exec --no-startup-id xdotool mousemove_relative -- +100 0
 
     bindsym space           exec --no-startup-id xdotool click 1
-    bindsym Shift+space     exec --no-startup-id xdotool mousedown 1
-    bindsym Ctrl+space      exec --no-startup-id xdotool mousedown 1
     bindsym Shift+Return    exec --no-startup-id xdotool click 2
     bindsym Ctrl+Return     exec --no-startup-id xdotool click 3
 

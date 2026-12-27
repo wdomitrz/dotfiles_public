@@ -17,14 +17,14 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-if "${use_stdin}"; then
+if [[ ${use_stdin} == true ]]; then
   input_command=(cat)
 elif command -v paste_clipboard > /dev/null; then
   input_command=(paste_clipboard)
 else
   echo "Error: no input_command" >&2 && exit 1
 fi
-if "${verbose}"; then
+if [[ ${verbose} == true ]]; then
   echo "input_command: ${input_command[*]}"
 fi
 
@@ -41,7 +41,7 @@ elif command -v ffplay > /dev/null; then
 else
   echo "Error: no play_sound_command" >&2 && exit 1
 fi
-if "${verbose}"; then
+if [[ ${verbose} == true ]]; then
   echo "play_sound_command: ${play_sound_command[*]}"
 fi
 
@@ -49,10 +49,10 @@ temp_audio="$(mktemp /tmp/speech_XXXXXX.wav)"
 # shellcheck disable=SC2064
 trap "rm -f '${temp_audio}'" EXIT SIGINT SIGTERM
 
-if ! "${dry_run}"; then
+if [[ ${dry_run} != true ]]; then
   "${input_command[@]}" | xargs -0 -I {} "${tts_command[@]}" --output-path "${temp_audio}" --text "{}"
 fi
 
-if ! "${dry_run}"; then
+if [[ ${dry_run} != true ]]; then
   "${play_sound_command[@]}" "${temp_audio}"
 fi

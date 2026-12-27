@@ -22,10 +22,10 @@
 [submodule ".local/opt/nvim_plugins/vim-suda"]
 	path = .local/opt/nvim_plugins/vim-suda
 	url = https://github.com/lambdalisue/vim-suda.git
-[submodule ".local/opt/nvim_plugins/theme_watcher.nvim"]
+[submodule ".local/opt/my/theme_watcher.nvim"]
 	path = .local/opt/my/theme_watcher.nvim
 	url = https://github.com/wdomitrz/theme_watcher.nvim.git
-[submodule ".local/opt/nvim_plugins/findfile.nvim"]
+[submodule ".local/opt/my/findfile.nvim"]
 	path = .local/opt/my/findfile.nvim
 	url = https://github.com/wdomitrz/findfile.nvim.git
 [submodule ".local/opt/my/mwm"]

@@ -1,0 +1,73 @@
+[
+  {
+    "names": ["sh", "bash", "shellscript"],
+    "format_command": [
+      "shfmt",
+      "--indent=2",
+      "--binary-next-line",
+      "--case-indent",
+      "--space-redirects",
+      "--simplify",
+      "-"
+    ],
+    "covered_files": {
+      "suffixes": [
+        ".sh",
+        ".profile",
+        ".bashrc",
+        ".bash_aliases",
+        ".bash_logout",
+        ".fehbg",
+        ".Xclients"
+      ],
+      "files": [".xsessionrc", ".xsession"]
+    }
+  },
+  {
+    "names": ["py", "python"],
+    "format_command": ["ruff", "format", "-"],
+    "covered_files": { "suffixes": [".py"] }
+  },
+  {
+    "names": ["c", "cpp", "cuda", "cuda-cpp"],
+    "format_command": ["clang-format", "-"],
+    "covered_files": {
+      "suffixes": [".c", ".h", ".C", ".cc", ".cpp", ".H", ".hh", ".hpp", ".cu"]
+    }
+  },
+  {
+    "names": ["sorted_json"],
+    "format_command": ["env", "LC_ALL=C", "format_json.rs", "--sort-keys"],
+    "covered_files": { "suffixes": [".sorted.json"] }
+  },
+  {
+    "names": ["json", "jsonc"],
+    "format_command": ["format_json.rs"],
+    "covered_files": { "suffixes": [".json"] }
+  },
+  {
+    "names": ["vim", "viml"],
+    "format_command": ["format_nvim.sh", "vim"],
+    "covered_files": { "suffixes": [".vim"] }
+  },
+  {
+    "names": ["lua"],
+    "format_command": ["format_nvim.sh", "lua"],
+    "covered_files": { "suffixes": [".lua"] }
+  },
+  {
+    "names": ["sorted_txt", "sorted"],
+    "format_command": ["env", "LC_ALL=C", "sort", "-"],
+    "covered_files": { "suffixes": [".sorted.txt"] }
+  },
+  {
+    "names": ["sorted_numeric_txt", "sorted_numeric"],
+    "format_command": ["env", "LC_ALL=C", "sort", "--numeric-sort", "-"],
+    "covered_files": { "suffixes": [".sorted_numeric.txt"] }
+  },
+  {
+    "names": ["empty"],
+    "format_command": ["sh", "-c", "cat > /dev/null"],
+    "covered_files": { "suffixes": [".empty"] }
+  }
+]

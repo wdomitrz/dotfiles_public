@@ -3,14 +3,23 @@
 // AGPL License
 
 pub(crate) mod text {
+    /// Rendered in place of the missing final newline, like `diff(1)` does.
+    pub(crate) const NO_NEWLINE_MARKER: &str = "\\ No newline at end of file";
+
     pub(crate) fn split_lines(data: &[u8]) -> Vec<String> {
         let text = String::from_utf8_lossy(data);
-        let trimmed = text.trim_end_matches('\n');
-        if trimmed.is_empty() {
-            Vec::new()
-        } else {
-            trimmed.split('\n').map(str::to_string).collect()
+        if text.is_empty() {
+            return Vec::new();
         }
+        let (body, ends_with_newline) = match text.strip_suffix('\n') {
+            Some(body) => (body, true),
+            None => (text.as_ref(), false),
+        };
+        let mut lines: Vec<String> = body.split('\n').map(str::to_string).collect();
+        if !ends_with_newline {
+            lines.push(NO_NEWLINE_MARKER.to_string());
+        }
+        lines
     }
 
     pub(crate) fn normalize_lines(lines: &[String]) -> Vec<String> {
@@ -1080,7 +1089,6 @@ pub(crate) mod sources {
     use std::collections::HashSet;
     use std::fs;
     use std::io;
-    use std::os::unix::fs::FileTypeExt;
     use std::path::Path;
 
     use crate::diff::{detect_moves, Hunk, Kind, LineDiff, Range};
@@ -1196,17 +1204,30 @@ pub(crate) mod sources {
     }
 
     pub(crate) fn path_kind(path: &Path) -> PathKind {
-        let Ok(metadata) = fs::metadata(path) else {
+        let Ok(metadata) = fs::symlink_metadata(path) else {
             return PathKind::Missing;
         };
         let file_type = metadata.file_type();
-        if file_type.is_file() || file_type.is_fifo() {
+        // A symlink is a leaf whose content is its target: reading through
+        // it would follow directory cycles, and a FIFO would block.
+        if file_type.is_file() || file_type.is_symlink() {
             PathKind::File
         } else if file_type.is_dir() {
             PathKind::Dir
         } else {
             PathKind::Other
         }
+    }
+
+    /// Content of a leaf: the link target for a symlink, the bytes otherwise.
+    fn read_leaf(path: &Path) -> io::Result<Vec<u8>> {
+        if fs::symlink_metadata(path)?.file_type().is_symlink() {
+            return Ok(fs::read_link(path)?
+                .to_string_lossy()
+                .into_owned()
+                .into_bytes());
+        }
+        fs::read(path)
     }
 
     #[derive(Clone, Copy)]
@@ -1228,7 +1249,7 @@ pub(crate) mod sources {
             match (path_kind(self.prev_path), path_kind(self.next_path)) {
                 (PathKind::File, PathKind::File) => {
                     let (prev_data, next_data) =
-                        (fs::read(self.prev_path)?, fs::read(self.next_path)?);
+                        (read_leaf(self.prev_path)?, read_leaf(self.next_path)?);
                     Ok(file_output(
                         self.prev_path,
                         self.next_path,
@@ -1244,7 +1265,7 @@ pub(crate) mod sources {
                 }
                 .output(),
                 (PathKind::Missing, PathKind::File) => {
-                    let next_data = fs::read(self.next_path)?;
+                    let next_data = read_leaf(self.next_path)?;
                     Ok(file_output(
                         Path::new("/dev/null"),
                         self.next_path,
@@ -1254,7 +1275,7 @@ pub(crate) mod sources {
                     ))
                 }
                 (PathKind::File, PathKind::Missing) => {
-                    let prev_data = fs::read(self.prev_path)?;
+                    let prev_data = read_leaf(self.prev_path)?;
                     Ok(file_output(
                         self.prev_path,
                         Path::new("/dev/null"),
@@ -1323,7 +1344,7 @@ pub(crate) mod sources {
                 out.push_str(&line);
                 let path = self.prev_dir.join(&name);
                 if is_regular_file(&path) {
-                    let data = fs::read(&path)?;
+                    let data = read_leaf(&path)?;
                     let (rendered, _) =
                         file_output(&path, Path::new("/dev/null"), &data, &[], self.options);
                     out.push_str(&rendered);
@@ -1337,7 +1358,7 @@ pub(crate) mod sources {
                 out.push_str(&line);
                 let path = self.next_dir.join(&name);
                 if is_regular_file(&path) {
-                    let data = fs::read(&path)?;
+                    let data = read_leaf(&path)?;
                     let (rendered, _) =
                         file_output(Path::new("/dev/null"), &path, &[], &data, self.options);
                     out.push_str(&rendered);
@@ -1362,7 +1383,10 @@ pub(crate) mod sources {
     }
 
     fn is_regular_file(path: &Path) -> bool {
-        fs::metadata(path).is_ok_and(|metadata| metadata.file_type().is_file())
+        fs::symlink_metadata(path).is_ok_and(|metadata| {
+            let file_type = metadata.file_type();
+            file_type.is_file() || file_type.is_symlink()
+        })
     }
 
     pub(crate) struct GitExternalDiff<'a> {
@@ -2307,12 +2331,23 @@ mod tests {
     }
 
     #[test]
-    fn trailing_newline_only_difference_changes_nothing() {
+    fn trailing_newline_only_difference_is_reported() {
         let dir = TempDir::new("trailnl");
         let old = dir.write("trailnl/old.txt", "x\ny");
         let new = dir.write("trailnl/new.txt", "x\ny\n");
         let (code, out) = run(&dir, &["diff", "--color", "never", &old, &new], b"");
-        assert_eq!((code, out.as_str()), (0, ""));
+        assert_eq!(code, 1);
+        expect_lines(
+            &out,
+            &[
+                "------ trailnl/old.txt",
+                "++++++ trailnl/new.txt",
+                "@| @@ -1,3 +1,2 @@ ============================================================",
+                " | x",
+                " | y",
+                "-| \\ No newline at end of file",
+            ],
+        );
     }
 
     #[test]
@@ -2328,10 +2363,60 @@ mod tests {
     }
 
     #[test]
-    fn fifo_counts_as_a_file() {
+    fn fifo_is_not_read_as_a_file() {
         let dir = TempDir::new("fifo");
         let path = dir.fifo("pipe");
-        assert_eq!(path_kind(Path::new(&path)), PathKind::File);
+        assert_eq!(path_kind(Path::new(&path)), PathKind::Other);
+        let (code, out) = run(&dir, &["diff", "--color", "never", &path, &path], b"");
+        assert_eq!(code, 1);
+        assert!(out.contains("are not the same type"), "{out}");
+    }
+
+    #[test]
+    fn symlinked_directory_cycle_terminates() {
+        let dir = TempDir::new("cycle");
+        dir.write("cycle/old/sub/file.txt", "one\n");
+        dir.write("cycle/new/sub/file.txt", "two\n");
+        for side in ["old", "new"] {
+            std::os::unix::fs::symlink("..", dir.0.join("cycle").join(side).join("loop"))
+                .expect("create cycle symlink");
+        }
+        let (code, out) = run(
+            &dir,
+            &[
+                "diff",
+                "--color",
+                "never",
+                &format!("{}/cycle/old", dir.0.display()),
+                &format!("{}/cycle/new", dir.0.display()),
+            ],
+            b"",
+        );
+        assert_eq!(code, 1);
+        assert!(out.contains("sub/file.txt"), "{out}");
+        assert!(!out.contains("loop/loop"), "{out}");
+    }
+
+    #[test]
+    fn symlinks_compare_their_targets() {
+        let dir = TempDir::new("symlink");
+        fs::create_dir_all(dir.0.join("symlink")).expect("create dir");
+        std::os::unix::fs::symlink("target-a", dir.0.join("symlink/a")).expect("symlink");
+        std::os::unix::fs::symlink("target-b", dir.0.join("symlink/b")).expect("symlink");
+        let (code, out) = run(
+            &dir,
+            &[
+                "diff",
+                "--color",
+                "never",
+                &format!("{}/symlink/a", dir.0.display()),
+                &format!("{}/symlink/b", dir.0.display()),
+            ],
+            b"",
+        );
+        assert_eq!(code, 1);
+        assert!(out.contains("target-a"), "{out}");
+        assert!(out.contains("target-b"), "{out}");
     }
 
     #[test]
@@ -2462,7 +2547,9 @@ mod tests {
     fn text_helpers_behave() {
         assert_eq!(split_lines(b"apple\nbanana\n"), ["apple", "banana"]);
         assert_eq!(split_lines(b""), [] as [std::string::String; 0]);
-        assert_eq!(split_lines(b"a\n\n"), ["a"]);
+        assert_eq!(split_lines(b"a\n\n"), ["a", ""]);
+        assert_eq!(split_lines(b"a"), ["a", "\\ No newline at end of file"]);
+        assert_eq!(split_lines(b"a\n"), ["a"]);
         let lines = vec!["x  = 1".to_string()];
         assert_eq!(normalize_lines(&lines), ["x=1"]);
         assert_eq!(move_key(&lines, true), "x=1");

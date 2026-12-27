@@ -23,11 +23,12 @@ function enable_source_and_list_packages() {
 
   key_source=$(grep 'key_source: ' "${sources_file}" | sed 's/key_source: //g')
   key_sha256=$(grep 'key_sha256: ' "${sources_file}" | sed 's/key_sha256: //g')
-  (
+  signed_by=$(
     echo "Signed-By:"
-    download_and_verify "${key_sha256}" "${key_source}" | sponge \
+    download_and_verify "${key_sha256}" "${key_source}" \
       | sed --expression='s|^$|.|g' --expression='s|^| |g'
-  ) | sudo sponge -a "${sources_file}"
+  )
+  printf '%s\n' "${signed_by}" | sudo sponge -a "${sources_file}"
 
   sudo sed --in-place 's/^Enabled: no$/Enabled: yes/g' "${sources_file}"
 

@@ -5,17 +5,17 @@ function format_all_files() {
 }
 
 function lint_sources_files() {
-  for f in $(git-ls | grep "\.sourcesk$"); do
+  for f in $(git-ls | grep "\.sources$"); do
     if grep --quiet '^Enabled: no$' "${f}" \
       && grep --quiet '^Signed-By:' "${f}"; then
       echo "${f} is not enabled, but already signed" && return 1
     fi
-    if (! grep --quiet '^Signed-By:' "${f}") \
-      && (! grep --quiet '^key_source:' "${f}"); then
+    if ! grep --quiet '^Signed-By:' "${f}" \
+      && ! grep --quiet '^key_source:' "${f}"; then
       echo "${f} is not signed, and doesn't have a key_source" && return 1
     fi
     if grep --quiet '^Enabled: yes$' "${f}" \
-      && (! grep --quiet '^Signed-By:' "${f}"); then
+      && ! grep --quiet '^Signed-By:' "${f}"; then
       echo "${f} is enabled, but not signed" && return 1
     fi
   done
@@ -142,12 +142,16 @@ function gitignore_regenerate() {
   ) > "${git_root}"/.gitignore
 }
 
-all_stages=(
-  gitignore_regenerate
-  lint_sources_files
-  lint_python_files
+function sync_extension_links_and_gitignore() {
   cleanup_extension_links
   create_extension_links
+  gitignore_regenerate
+}
+
+all_stages=(
+  sync_extension_links_and_gitignore
+  lint_sources_files
+  lint_python_files
   lint_shell_files
   format_all_files
   type_python_files

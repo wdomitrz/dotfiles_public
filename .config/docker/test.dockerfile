@@ -4,4 +4,8 @@ FROM my_base:local
 COPY --chown=user:user "./.git" "./.git"
 RUN git checkout -- .
 
-CMD ["./.local/bin/sanitize_synced_files.sh"]
+# Sanitize, then fail if anything changed
+RUN ./.local/bin/sanitize_synced_files.sh \
+  && git diff --exit-code \
+  && git diff --cached --exit-code \
+  && test -z "$(git status --porcelain)"

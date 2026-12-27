@@ -133,14 +133,15 @@ if [[ -f "/usr/share/bash-completion/completions/fzf" ]]; then source /usr/share
 if [[ -f "/usr/share/fzf/key-bindings.bash" ]]; then source /usr/share/fzf/key-bindings.bash; fi
 if [[ -f "/usr/share/fzf/completion.bash" ]]; then source /usr/share/fzf/completion.bash; fi
 ## v3
-if [[ -n "$(brew --prefix fzf 2> /dev/null)" ]]; then
-  if [[ -f "$(brew --prefix fzf)/shell/key-bindings.bash" ]]; then source "$(brew --prefix fzf)/shell/key-bindings.bash"; fi
-  if [[ -f "$(brew --prefix fzf)/shell/completion.bash" ]]; then source "$(brew --prefix fzf)/shell/completion.bash"; fi
+if fzf_prefix="$(brew --prefix fzf 2> /dev/null)"; then
+  if [[ -f "${fzf_prefix}/shell/key-bindings.bash" ]]; then source "${fzf_prefix}/shell/key-bindings.bash"; fi
+  if [[ -f "${fzf_prefix}/shell/completion.bash" ]]; then source "${fzf_prefix}/shell/completion.bash"; fi
 fi
+unset fzf_prefix
 
 # Aliases
-if [[ -x /usr/bin/dircolors ]]; then
-  (test -r "${HOME}/.dircolors" && eval "$(dircolors --bourne-shell "${HOME}/.dircolors")") || eval "$(dircolors --bourne-shell)"
+if command -v dircolors > /dev/null 2>&1; then
+  eval "$(dircolors --bourne-shell)"
 fi
 
 alias grep='grep --color=auto'

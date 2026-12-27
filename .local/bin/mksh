@@ -20,7 +20,7 @@ set -eu
 fi
 
 ln -frs "${script_path}" "${script_link}"
-git --git-dir="${HOME}"/.git add --intent-to-add --force \
+git -C "${HOME}" --git-dir="${HOME}"/.git add --intent-to-add --force \
   "${script_path}" "${script_link}"
 
 exec "${EDITOR:-vim}" "${script_path}"

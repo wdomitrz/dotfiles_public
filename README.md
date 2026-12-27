@@ -1,11 +1,14 @@
 ## Installation
 
 ```bash
-git clone https://github.com/wdomitrz/dotfiles_public
+git clone --no-checkout https://github.com/wdomitrz/dotfiles_public
 mv dotfiles_public/.git ~/
-git checkout -- .
+rm -rf dotfiles_public
+git -C ~ checkout -- .
 ~/.local/bin/install_scripts/main.sh
 ```
+
+`git checkout` overwrites any existing files the repository tracks (e.g. `~/.bashrc`), and `mv` fails if `~/.git` already exists — back anything up you want to keep first.
 
 ## Compatibility
 

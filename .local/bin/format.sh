@@ -88,6 +88,7 @@ function format_stdin_main() {
   set -e
 
   if [[ ${formater_exit_code} -ne 0 ]]; then
+    cat "${err_file}" >&2
     cat "${in_file}"
     return "${formater_exit_code}"
   fi

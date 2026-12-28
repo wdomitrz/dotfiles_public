@@ -287,6 +287,7 @@
 !.local/share/backgrounds/backgrounds_light.dir/backgrounds_both.dir
 !.local/share/code-server/User
 !.local/share/code-server/extensions
+!.local/share/fonts/.keep
 !.local/share/git-core/contrib/completion/git-prompt.sh
 !.local/share/glib-2.0/schemas/com.github.stunkymonkey.nautilus-open-any-terminal.gschema.xml
 !.local/share/icons/.keep

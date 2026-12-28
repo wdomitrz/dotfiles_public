@@ -19,6 +19,7 @@ bluetooth
 bolt
 breeze-icon-theme
 brightnessctl
+bubblewrap
 build-essential
 ca-certificates
 calc

@@ -1,3 +1,4 @@
+bubblewrap
 crun
 cryptsetup
 git

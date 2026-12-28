@@ -92,8 +92,8 @@ function install_nvim() {
   [[ $# -ne 3 ]] && exit 1
   local -r save_dir="$1" link_dir="$2" sudo_or_not_sudo="$3"
   install_to_given_location "${save_dir}" "${link_dir}" "${sudo_or_not_sudo}" \
-    'https://github.com/neovim/neovim/releases/download/v0.12.2/nvim-linux-x86_64.tar.gz' \
-    '31cf85945cb600d96cdf69f88bc68bec814acbff50863c5546adef3a1bcef260' \
+    'https://github.com/neovim/neovim/releases/download/v0.13.0/nvim-linux-x86_64.tar.gz' \
+    'c5729f72f4e1928b5a986237f6b9e0751471724734389c3d6110dab857a805a0' \
     nvim-linux-x86_64/bin/nvim \
     --ungzip
 }

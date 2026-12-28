@@ -1,10 +1,8 @@
 [global]
     dmenu = rofi -dmenu -p dunst
     mouse_right_click = context
-    browser = google-chrome
 
     follow = none
-    ignore_dbusclose = true
 
     width = 600
     height = (0, 600)

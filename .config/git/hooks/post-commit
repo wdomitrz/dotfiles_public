@@ -1,4 +1,4 @@
 #!/usr/bin/env sh
 set -eu
 
-exec "${HOME}/.local/bin/post_commit_hook.sh" "$@"
+exec post_commit_hook.sh "$@"

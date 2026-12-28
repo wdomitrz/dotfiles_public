@@ -15,8 +15,8 @@ i3_xrl --no-set-background \
       signal-desktop &
       nm-applet &
       redshift-gtk &
-    ) ) &
-    ([ -f "${HOME}/.config/i3/my_auto_run.local.sh" ] && "${HOME}/.config/i3/my_auto_run.local.sh") &
+    )) &
+    ([ -f "${HOME}/.config/local/i3/my_auto_run.sh" ] && "${HOME}/.config/local/i3/my_auto_run.sh") &
     ibus-daemon --daemonize --replace &
     mate-polkit &
     dunst &

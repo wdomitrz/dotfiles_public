@@ -187,6 +187,7 @@ needs_build() {
   # Content unchanged despite the timestamp; refresh the binary's
   # mtime so the next run takes the mtime fast path.
   touch -- "${2}"
+  return 1
 }
 
 parse_deps() {

@@ -100,6 +100,8 @@ until the source changes.
 Build backend via RSCRIPT_BUILDER (currently: ${builder}):
   docker  build in a docker rust container (default)
   local   build with the local rust toolchain in a temp dir
+  ssh     build on RSCRIPT_SSH_HOST with its rust toolchain in a temp dir
+          (RSCRIPT_SSH_HOST names an SSH destination; key auth, no password)
 
 Dependencies via meta comments:
   //# dependencies:
@@ -171,6 +173,54 @@ run_build_local() {
     sh -c "${build_script}" < "${4}" || _rc=${?}
   rm -rf "${workdir}"
   return "${_rc}"
+}
+
+# Single-quotes ${1} for a remote shell.
+shell_quote() {
+  printf "'"
+  printf '%s' "${1}" | sed "s/'/'\\\\''/g"
+  printf "'"
+}
+
+ensure_toolchain_ssh() {
+  if [ -z "${RSCRIPT_SSH_HOST:-}" ]; then
+    echo "missing: RSCRIPT_SSH_HOST (ssh destination for the ssh builder)" >&2
+    return 1
+  fi
+  # shellcheck disable=SC2086  # ssh_opts is an option list
+  tool_log=$(ssh -o BatchMode=yes -o ConnectTimeout=10 -- "${RSCRIPT_SSH_HOST}" \
+    'uname -m; cargo --version && cargo fmt --version && cargo clippy --version' 2>&1) || {
+    printf 'ssh: %s\n%s\n' "${RSCRIPT_SSH_HOST}" "${tool_log}" >&2
+    return 1
+  }
+  arch=$(printf '%s\n' "${tool_log}" | sed -n 1p)
+  if [ "${arch}" != "$(uname -m)" ]; then
+    printf 'ssh: %s: remote architecture %s, local %s\n' \
+      "${RSCRIPT_SSH_HOST}" "${arch}" "$(uname -m)" >&2
+    return 1
+  fi
+}
+
+run_build_ssh() {
+  [ "${#}" -eq 4 ] || exit 1
+  # Build on the remote host in a temp dir: the release binary comes back on
+  # stdout, build output stays on stderr.
+  pkg_arg=$(shell_quote "${1}")
+  deps_arg=$(shell_quote "${2}")
+  stage_arg=$(shell_quote "${stage}")
+  _rc=0
+  ssh -o BatchMode=yes -o ConnectTimeout=10 -- "${RSCRIPT_SSH_HOST}" "
+    work=\$(mktemp -d \"\${TMPDIR:-/tmp}/rscript.XXXXXX\") || exit 1
+    trap 'rm -rf \"\$work\"' 0
+    export PKG=${pkg_arg} DEPS_TOML=${deps_arg} STAGE=${stage_arg}
+    CACHE=\"\$work\" WORK=\"\$work\" sh -c '${build_script}' || exit 1
+    cat \"\$work/${stage}\"
+  " < "${4}" > "${3}/${stage}" || _rc=${?}
+  if [ "${_rc}" -ne 0 ]; then
+    rm -f "${3}/${stage}"
+    return "${_rc}"
+  fi
+  chmod 755 "${3}/${stage}"
 }
 
 needs_build() {
@@ -282,7 +332,7 @@ build() {
 
 main() {
   case ${builder} in
-    docker | local) ;;
+    docker | local | ssh) ;;
     *)
       echo "rscript: invalid RSCRIPT_BUILDER: ${builder}" >&2
       exit 2

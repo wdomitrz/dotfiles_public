@@ -152,7 +152,7 @@
 !.local/bin/cached_command.sh
 !.local/bin/check_if_remote.sh
 !.local/bin/check_integrity_of_tracked_dir.sh
-!.local/bin/connect_displays.sh
+!.local/bin/connect_displays.rs
 !.local/bin/copy
 !.local/bin/disable_ertm.sh
 !.local/bin/disable_sleep.sh

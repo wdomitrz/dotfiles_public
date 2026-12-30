@@ -1,6 +1,6 @@
 #!/usr/bin/env sh
 set_display.rs
-connect_displays.sh
+connect_displays.rs
 i3_res
 if [ "$#" -ne 1 ] || [ "${1}" != "--no-set-background" ]; then
   set_background.sh

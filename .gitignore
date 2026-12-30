@@ -195,6 +195,7 @@
 !.local/bin/lock
 !.local/bin/lower
 !.local/bin/mksh
+!.local/bin/my_terminal.sh
 !.local/bin/nato.rs
 !.local/bin/not
 !.local/bin/not_sudo

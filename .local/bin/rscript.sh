@@ -189,7 +189,7 @@ ensure_toolchain_ssh() {
   fi
   # shellcheck disable=SC2086  # ssh_opts is an option list
   tool_log=$(ssh -o BatchMode=yes -o ConnectTimeout=10 -- "${RSCRIPT_SSH_HOST}" \
-    'uname -m; cargo --version && cargo fmt --version && cargo clippy --version' 2>&1) || {
+    'uname -m; cargo --version && cargo fmt --version && cargo clippy --version') || {
     printf 'ssh: %s\n%s\n' "${RSCRIPT_SSH_HOST}" "${tool_log}" >&2
     return 1
   }

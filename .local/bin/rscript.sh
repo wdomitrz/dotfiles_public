@@ -213,7 +213,7 @@ run_build_ssh() {
     work=\$(mktemp -d \"\${TMPDIR:-/tmp}/rscript.XXXXXX\") || exit 1
     trap 'rm -rf \"\$work\"' 0
     export PKG=${pkg_arg} DEPS_TOML=${deps_arg} STAGE=${stage_arg}
-    CACHE=\"\$work\" WORK=\"\$work\" sh -c '${build_script}' || exit 1
+    CACHE=\"\$work\" WORK=\"\$work\" sh -c '${build_script}' >&2 || exit 1
     cat \"\$work/${stage}\"
   " < "${4}" > "${3}/${stage}" || _rc=${?}
   if [ "${_rc}" -ne 0 ]; then

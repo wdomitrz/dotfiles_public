@@ -1,6 +1,17 @@
 [
   {
-    "names": ["sh", "bash", "shellscript"],
+    "covered_files": {
+      "files": [".xsessionrc", ".xsession"],
+      "suffixes": [
+        ".sh",
+        ".profile",
+        ".bashrc",
+        ".bash_aliases",
+        ".bash_logout",
+        ".fehbg",
+        ".Xclients"
+      ]
+    },
     "format_command": [
       "shfmt",
       "--indent=2",
@@ -10,64 +21,53 @@
       "--simplify",
       "-"
     ],
-    "covered_files": {
-      "suffixes": [
-        ".sh",
-        ".profile",
-        ".bashrc",
-        ".bash_aliases",
-        ".bash_logout",
-        ".fehbg",
-        ".Xclients"
-      ],
-      "files": [".xsessionrc", ".xsession"]
-    }
+    "names": ["sh", "bash", "shellscript"]
   },
   {
-    "names": ["py", "python"],
+    "covered_files": { "suffixes": [".py"] },
     "format_command": ["ruff", "format", "-"],
-    "covered_files": { "suffixes": [".py"] }
+    "names": ["py", "python"]
   },
   {
-    "names": ["c", "cpp", "cuda", "cuda-cpp"],
-    "format_command": ["clang-format", "-"],
     "covered_files": {
       "suffixes": [".c", ".h", ".C", ".cc", ".cpp", ".H", ".hh", ".hpp", ".cu"]
-    }
+    },
+    "format_command": ["clang-format", "-"],
+    "names": ["c", "cpp", "cuda", "cuda-cpp"]
   },
   {
-    "names": ["sorted_json"],
+    "covered_files": { "suffixes": [".sorted.json"] },
     "format_command": ["env", "LC_ALL=C", "format_json.rs", "--sort-keys"],
-    "covered_files": { "suffixes": [".sorted.json"] }
+    "names": ["sorted_json"]
   },
   {
-    "names": ["json", "jsonc"],
+    "covered_files": { "suffixes": [".json"] },
     "format_command": ["format_json.rs"],
-    "covered_files": { "suffixes": [".json"] }
+    "names": ["json", "jsonc"]
   },
   {
-    "names": ["vim", "viml"],
+    "covered_files": { "suffixes": [".vim"] },
     "format_command": ["format_nvim.sh", "vim"],
-    "covered_files": { "suffixes": [".vim"] }
+    "names": ["vim", "viml"]
   },
   {
-    "names": ["lua"],
+    "covered_files": { "suffixes": [".lua"] },
     "format_command": ["format_nvim.sh", "lua"],
-    "covered_files": { "suffixes": [".lua"] }
+    "names": ["lua"]
   },
   {
-    "names": ["sorted_txt", "sorted"],
+    "covered_files": { "suffixes": [".sorted.txt"] },
     "format_command": ["env", "LC_ALL=C", "sort", "-"],
-    "covered_files": { "suffixes": [".sorted.txt"] }
+    "names": ["sorted_txt", "sorted"]
   },
   {
-    "names": ["sorted_numeric_txt", "sorted_numeric"],
+    "covered_files": { "suffixes": [".sorted_numeric.txt"] },
     "format_command": ["env", "LC_ALL=C", "sort", "--numeric-sort", "-"],
-    "covered_files": { "suffixes": [".sorted_numeric.txt"] }
+    "names": ["sorted_numeric_txt", "sorted_numeric"]
   },
   {
-    "names": ["empty"],
+    "covered_files": { "suffixes": [".empty"] },
     "format_command": ["sh", "-c", "cat > /dev/null"],
-    "covered_files": { "suffixes": [".empty"] }
+    "names": ["empty"]
   }
 ]

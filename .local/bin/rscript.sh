@@ -395,7 +395,7 @@ main() {
 
   # shellcheck disable=SC2310
   if needs_build "${force}" "${bin}" "${script}"; then
-    bin=$(build "${verbose}" "${script}" "${dir}")
+    bin=$(build "${verbose}" "${script}" "${dir}" < /dev/null)
   else
     [ -f "${script}" ] || {
       rm -f -- "${bin}" "${bin}.sha"

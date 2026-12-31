@@ -52,6 +52,7 @@ function type_python_files() {
     | grep -v -e ".local/opt/" \
     | xargs --delimiter '\n' --no-run-if-empty \
       basedpyright \
+      --pythonpath "$(command -v python3)" \
       --project "${HOME}"/.config/dotfiles/pyproject.toml \
     | not grep --invert-match "0 errors, 0 warnings, 0 notes"
 }

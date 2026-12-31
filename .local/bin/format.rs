@@ -6,7 +6,7 @@
 //# serde_json = { version = "1", features = ["preserve_order"] }
 
 //! Format files or stdin according to the ordered table in
-//! `~/.config/format/config.json`.
+//! `~/.config/local/format/config.json` and `~/.config/format/config.json`.
 //!
 //! The table is a JSON list of entries and the first matching entry wins:
 //!
@@ -50,10 +50,10 @@ const EXIT_FORMAT_FAILED: i32 = 1;
 /// The formatter could not be started (missing binary, spawn error).
 const EXIT_FORMATTER_UNAVAILABLE: i32 = 127;
 
-const CONFIG_RELATIVE_PATH: &str = ".config/format/config.json";
-
 pub(crate) mod config {
     use serde_json::Value;
+    use std::fs;
+    use std::io::ErrorKind;
     use std::path::Path;
 
     /// One row of the table: the names it answers to and the files it covers.
@@ -122,6 +122,25 @@ pub(crate) mod config {
     }
 
     impl Config {
+        pub(crate) fn load(home: &Path) -> Result<Self, String> {
+            let mut entries = Vec::new();
+            for relative_path in [
+                ".config/local/format/config.json",
+                ".config/format/config.json",
+            ] {
+                let path = home.join(relative_path);
+                let text = match fs::read_to_string(&path) {
+                    Ok(text) => text,
+                    Err(error) if error.kind() == ErrorKind::NotFound => continue,
+                    Err(error) => return Err(format!("{}: {error}", path.display())),
+                };
+                let config =
+                    Self::parse(&text).map_err(|error| format!("{}: {error}", path.display()))?;
+                entries.extend(config.entries);
+            }
+            Ok(Self { entries })
+        }
+
         pub(crate) fn parse(text: &str) -> Result<Self, String> {
             let value: Value =
                 serde_json::from_str(text).map_err(|error| format!("invalid JSON: {error}"))?;
@@ -358,9 +377,7 @@ fn take_value(rest: &mut std::slice::Iter<'_, String>, flag: &str) -> Result<Str
 
 fn load_config() -> Result<config::Config, String> {
     let home = env::var("HOME").map_err(|_| "HOME is not set".to_string())?;
-    let path = Path::new(&home).join(CONFIG_RELATIVE_PATH);
-    let text = fs::read_to_string(&path).map_err(|error| format!("{}: {error}", path.display()))?;
-    config::Config::parse(&text).map_err(|error| format!("{}: {error}", path.display()))
+    config::Config::load(Path::new(&home))
 }
 
 fn run_stdin(args: &Args, config: &config::Config) -> io::Result<i32> {

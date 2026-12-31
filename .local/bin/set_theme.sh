@@ -92,7 +92,12 @@ function set_theme_local() {
 }
 
 function set_theme() {
-  # ssh localhost -- "$(typeset -f); set_theme_local" "$@" &
+  while IFS= read -r ssh_host; do
+    ssh -n -o BatchMode=yes -o ConnectTimeout=5 "${ssh_host}" -- "$(typeset -f); set_theme_local" &
+  done < <(
+    jq -r '.[]' "${HOME}"/.config/set_theme/ssh_hosts.json 2> /dev/null || true
+  )
+
   set_theme_local "$@"
 }
 

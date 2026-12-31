@@ -52,6 +52,7 @@ function upgrade_packages() {
 }
 
 function fix_locales() {
+  ssh "$1" 'sudo sed -i -e "s/^en_GB\.UTF-8/# en_GB.UTF-8/" -e "s/^# *en_US\.UTF-8 UTF-8/en_US.UTF-8 UTF-8/" /etc/locale.gen'
   ssh "$1" 'sudo dpkg-reconfigure --frontend noninteractive locales'
 }
 
